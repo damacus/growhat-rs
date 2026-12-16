@@ -6,10 +6,25 @@
   "minimumReleaseAge": "2 days",
   "minimumReleaseAgeBehaviour": "timestamp-required",
   "dependencyDashboard": true,
-  "prCreation": "not-pending",
   "internalChecksFilter": "strict",
-  "internalChecksAsSuccess": true,
   "automerge": true,
   "automergeType": "pr",
-  "platformAutomerge": false
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "description": "Require passing checks and an aged upstream release before squash-merging",
+      "matchPackageNames": [
+        "*"
+      ],
+      "automergeType": "pr",
+      "automergeStrategy": "squash",
+      "platformAutomerge": false,
+      "ignoreTests": false,
+      "internalChecksAsSuccess": false,
+      "internalChecksFilter": "strict",
+      "prCreation": "immediate",
+      "minimumReleaseAge": "48 hours",
+      "minimumReleaseAgeBehaviour": "timestamp-required"
+    }
+  ]
 }
