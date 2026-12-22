@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
-          toolchain: 1.99.0 # ARMv6 libstd in 1.100 needs __aeabi_uread4 absent from Zig 0.13
+          toolchain: 1.100.1
           target: arm-unknown-linux-gnueabihf
           # Zig emits a deprecated-linker-option diagnostic for ARMv6; keep
           # it visible without treating that external linker message as fatal.
@@ -42,6 +42,13 @@ jobs:
         run: python3 -m venv .ci && .ci/bin/pip install ziglang==0.13.0 cargo-zigbuild==0.20.1
       - name: Add Zig to PATH
         run: echo "$GITHUB_WORKSPACE/.ci/bin" >> "$GITHUB_PATH"
+      - name: Supply ARM EABI helpers missing from Zig compiler-rt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-arm-linux-gnueabihf
+          libgcc=$(arm-linux-gnueabihf-gcc -print-libgcc-file-name)
+          test -f "$libgcc"
+          echo "CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS=-C link-arg=$libgcc" >> "$GITHUB_ENV"
       - name: Build Pi Zero binary
         run: .ci/bin/cargo-zigbuild zigbuild --locked --release --target arm-unknown-linux-gnueabihf.2.28
       - name: Check target architecture
