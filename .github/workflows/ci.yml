@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
-          toolchain: 1.100.1
+          toolchain: 1.99.0 # ARMv6 libstd in 1.100 needs __aeabi_uread4 absent from Zig 0.13
           target: arm-unknown-linux-gnueabihf
           # Zig emits a deprecated-linker-option diagnostic for ARMv6; keep
           # it visible without treating that external linker message as fatal.
