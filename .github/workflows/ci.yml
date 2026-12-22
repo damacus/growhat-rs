@@ -42,13 +42,21 @@ jobs:
         run: python3 -m venv .ci && .ci/bin/pip install ziglang==0.13.0 cargo-zigbuild==0.20.1
       - name: Add Zig to PATH
         run: echo "$GITHUB_WORKSPACE/.ci/bin" >> "$GITHUB_PATH"
-      - name: Supply ARM EABI helpers missing from Zig compiler-rt
+      - name: Build the ARMv6 unaligned read helper missing from Zig 0.13
         run: |
           sudo apt-get update
           sudo apt-get install -y gcc-arm-linux-gnueabihf
-          libgcc=$(arm-linux-gnueabihf-gcc -print-libgcc-file-name)
-          test -f "$libgcc"
-          echo "CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS=-C link-arg=$libgcc" >> "$GITHUB_ENV"
+          cat > .ci/uread4.c <<'C'
+          unsigned __aeabi_uread4(const void *address) {
+              const unsigned char *p = address;
+              return p[0] | (unsigned)p[1] << 8 | (unsigned)p[2] << 16 | (unsigned)p[3] << 24;
+          }
+          C
+          arm-linux-gnueabihf-gcc -O2 -march=armv6 -marm -mfpu=vfp -mfloat-abi=hard \
+            -mno-unaligned-access -ffreestanding -c .ci/uread4.c -o .ci/uread4.o
+          arm-linux-gnueabihf-readelf -A .ci/uread4.o | grep -E 'Tag_CPU_arch: v6$'
+          test -z "$(arm-linux-gnueabihf-nm -u .ci/uread4.o)"
+          echo "CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS=-C link-arg=$PWD/.ci/uread4.o" >> "$GITHUB_ENV"
       - name: Build Pi Zero binary
         run: .ci/bin/cargo-zigbuild zigbuild --locked --release --target arm-unknown-linux-gnueabihf.2.28
       - name: Check target architecture
