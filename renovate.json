@@ -6,10 +6,28 @@
   "minimumReleaseAge": "2 days",
   "minimumReleaseAgeBehaviour": "timestamp-required",
   "dependencyDashboard": true,
-  "prCreation": "not-pending",
   "internalChecksFilter": "strict",
-  "internalChecksAsSuccess": true,
   "automerge": true,
   "automergeType": "pr",
-  "platformAutomerge": false
+  "platformAutomerge": false,
+  "packageRules": [
+    {
+      "extends": [
+        "github>damacus/renovate-config:checkedAutomerge"
+      ],
+      "matchPackageNames": [
+        "*"
+      ],
+      "internalChecksFilter": "strict"
+    },
+    {
+      "extends": [
+        "github>damacus/renovate-config:manualDigestUpdates"
+      ],
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest"
+      ]
+    }
+  ]
 }
